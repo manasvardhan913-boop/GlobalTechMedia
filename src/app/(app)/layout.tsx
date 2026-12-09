@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase";
+import { ProfileContext, Profile } from "@/lib/profile-context";
+import { navItems } from "@/lib/nav";
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    async function load() {
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) {
+        router.replace("/login");
+        return;
+      }
+      setEmail(userData.user.email ?? "");
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, role, full_name, username, bio")
+        .eq("id", userData.user.id)
+        .single();
+      if (error || !data) {
+        setStatus("error");
+        return;
+      }
+      setProfile(data as Profile);
+      setStatus("ready");
+    }
+    load();
+  }, [router]);
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.replace("/");
+  }
+
+  if (status === "loading") {
+    return <main className="flex min-h-screen items-center justify-center text-gray-400">Loading...</main>;
+  }
+
+  if (status === "error" || !profile) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 text-gray-300">
+        <p>We could not load your profile. Make sure the database setup (SQL) was run.</p>
+        <button onClick={handleSignOut} className="rounded-lg border border-white/20 px-4 py-2 hover:bg-white/5">
+          Sign out
+        </button>
+      </main>
+    );
+  }
+
+  const links = (profile.role === "admin" ? [...navItems, { href: "/admin", label: "Admin" }] : navItems).map((item) => {
+    const active = pathname === item.href;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => setMenuOpen(false)}
+        className={
+          "block rounded-lg px-3 py-2 text-sm " +
+          (active ? "bg-violet-500/15 font-medium text-violet-300" : "text-gray-300 hover:bg-white/5 hover:text-white")
+        }
+      >
+        {item.label}
+      </Link>
+    );
+  });
+
+  return (
+    <ProfileContext.Provider value={{ profile, email, setProfile }}>
+      <div className="min-h-screen md:flex">
+        {/* Desktop sidebar */}
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#0b1020] p-4 md:flex">
+          <Link href="/dashboard" className="px-3 py-2 text-xl font-bold tracking-tight">
+            Global<span className="text-violet-400">TechMedia</span>
+          </Link>
+          <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">{links}</nav>
+          <button
+            onClick={handleSignOut}
+            className="mt-4 rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/5"
+          >
+            Sign out
+          </button>
+        </aside>
+
+        {/* Mobile top bar */}
+        <div className="sticky top-0 z-20 border-b border-white/10 bg-[#0b1020] md:hidden">
+          <div className="flex items-center justify-between px-4 py-3">
+            <Link href="/dashboard" className="text-lg font-bold tracking-tight">
+              Global<span className="text-violet-400">TechMedia</span>
+            </Link>
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="rounded-lg border border-white/20 px-3 py-1.5 text-sm"
+            >
+              {menuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
+          {menuOpen && (
+            <div className="max-h-[70vh] space-y-1 overflow-y-auto border-t border-white/10 p-3">
+              {links}
+              <button
+                onClick={handleSignOut}
+                className="mt-2 w-full rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/5"
+              >
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+
+        <main className="min-w-0 flex-1 px-6 py-8 md:px-10">{children}</main>
+      </div>
+    </ProfileContext.Provider>
+  );
+}

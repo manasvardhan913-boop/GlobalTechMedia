@@ -1,0 +1,15 @@
+export const navItems = [
+  { href: "/dashboard", label: "Home" },
+  { href: "/feed", label: "Tech Feed" },
+  { href: "/explore", label: "Explore" },
+  { href: "/companies", label: "Companies" },
+  { href: "/challenges", label: "Challenges" },
+  { href: "/projects", label: "Projects" },
+  { href: "/events", label: "Hackathons & Events" },
+  { href: "/jobs", label: "Jobs & Internships" },
+  { href: "/learning", label: "Learning & Roadmaps" },
+  { href: "/community", label: "Community" },
+  { href: "/messages", label: "Messages" },
+  { href: "/notifications", label: "Notifications" },
+  { href: "/profile", label: "Profile" },
+];
