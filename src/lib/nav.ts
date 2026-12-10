@@ -8,6 +8,7 @@ export const navItems = [
   { href: "/events", label: "Hackathons & Events" },
   { href: "/jobs", label: "Jobs & Internships" },
   { href: "/learning", label: "Learning & Roadmaps" },
+  { href: "/assistant", label: "AI Assistant" },
   { href: "/community", label: "Community" },
   { href: "/messages", label: "Messages" },
   { href: "/notifications", label: "Notifications" },
