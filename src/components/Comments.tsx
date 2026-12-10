@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
+import Avatar from "@/components/Avatar";
 
 type CommentRow = {
   id: string;
@@ -10,7 +11,7 @@ type CommentRow = {
   parent_id: string | null;
   body: string;
   created_at: string;
-  profiles: { full_name: string | null; username: string | null } | null;
+  profiles: { full_name: string | null; username: string | null; avatar_url?: string | null } | null;
 };
 
 export default function Comments({ postId }: { postId: string }) {
@@ -31,7 +32,7 @@ export default function Comments({ postId }: { postId: string }) {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("comments")
-      .select("id, author_id, parent_id, body, created_at, profiles!comments_author_id_fkey(full_name, username)")
+      .select("id, author_id, parent_id, body, created_at, profiles!comments_author_id_fkey(full_name, username, avatar_url)")
       .eq("post_id", postId)
       .order("created_at", { ascending: true });
     setLoading(false);
@@ -108,7 +109,7 @@ export default function Comments({ postId }: { postId: string }) {
       <div key={c.id} className="mt-3">
         <div className="rounded-lg bg-[#0b1020] p-3">
           <div className="text-xs text-gray-400">
-            {author} - {new Date(c.created_at).toLocaleDateString()}
+            <Avatar url={c.profiles?.avatar_url} name={author} size={20} />{" "}{author} - {new Date(c.created_at).toLocaleDateString()}
           </div>
           <p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{c.body}</p>
           <div className="mt-2 flex gap-4 text-xs">

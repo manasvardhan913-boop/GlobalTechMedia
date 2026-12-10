@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
+import Avatar from "@/components/Avatar";
 import Comments from "@/components/Comments";
 
 type Category = { id: number; slug: string; name: string };
@@ -15,7 +16,7 @@ type Post = {
   body: string;
   source_url: string | null;
   created_at: string;
-  profiles: { full_name: string | null; username: string | null } | null;
+  profiles: { full_name: string | null; username: string | null; avatar_url?: string | null } | null;
   post_likes: { user_id: string }[];
 };
 
@@ -50,7 +51,7 @@ export default function FeedPage() {
       let query = supabase
         .from("posts")
         .select(
-          "id, author_id, category_id, title, body, source_url, created_at, profiles!posts_author_id_fkey(full_name, username), post_likes(user_id)"
+          "id, author_id, category_id, title, body, source_url, created_at, profiles!posts_author_id_fkey(full_name, username, avatar_url), post_likes(user_id)"
         )
         .order("created_at", { ascending: false })
         .limit(50);
@@ -318,7 +319,7 @@ export default function FeedPage() {
             <article key={post.id} className="rounded-2xl border border-white/10 bg-[#111833] p-5">
               <div className="flex items-center justify-between gap-3 text-xs text-gray-400">
                 <span>
-                  {author}
+                  <Avatar url={post.profiles?.avatar_url} name={author} size={20} />{" "}{author}
                   {post.profiles?.username ? " (@" + post.profiles.username + ")" : ""}
                   {" - "}
                   {new Date(post.created_at).toLocaleDateString()}

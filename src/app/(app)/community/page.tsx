@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
+import Avatar from "@/components/Avatar";
 
-type Person = { full_name: string | null; username: string | null } | null;
+type Person = { full_name: string | null; username: string | null; avatar_url?: string | null } | null;
 type Category = { id: number; name: string };
 type Discussion = {
   id: string;
@@ -70,7 +71,7 @@ export default function CommunityPage() {
     const [d, c] = await Promise.all([
       supabase
         .from("discussions")
-        .select("id, author_id, category_id, title, body, created_at, profiles!discussions_author_id_fkey(full_name, username), discussion_replies(id, is_accepted)")
+        .select("id, author_id, category_id, title, body, created_at, profiles!discussions_author_id_fkey(full_name, username, avatar_url), discussion_replies(id, is_accepted)")
         .order("created_at", { ascending: false })
         .limit(100),
       supabase.from("technology_categories").select("id, name").order("id"),
@@ -92,7 +93,7 @@ export default function CommunityPage() {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("discussion_replies")
-      .select("id, author_id, body, is_accepted, created_at, profiles!discussion_replies_author_id_fkey(full_name, username)")
+      .select("id, author_id, body, is_accepted, created_at, profiles!discussion_replies_author_id_fkey(full_name, username, avatar_url)")
       .eq("discussion_id", id)
       .order("created_at", { ascending: true });
     if (error) return setActionError("Could not load replies: " + error.message);
@@ -274,7 +275,7 @@ export default function CommunityPage() {
                 {d.title}
               </button>
               <p className="mt-1 text-xs text-gray-400">
-                {nameOf(d.profiles)} - {new Date(d.created_at).toLocaleDateString()} - {d.discussion_replies.length} repl{d.discussion_replies.length === 1 ? "y" : "ies"}
+                <Avatar url={d.profiles?.avatar_url} name={nameOf(d.profiles)} size={20} />{" "}{nameOf(d.profiles)} - {new Date(d.created_at).toLocaleDateString()} - {d.discussion_replies.length} repl{d.discussion_replies.length === 1 ? "y" : "ies"}
               </p>
 
               {open && (
@@ -295,7 +296,7 @@ export default function CommunityPage() {
                     {replies.map((r) => (
                       <div key={r.id} className={"rounded-xl p-3 " + (r.is_accepted ? "border border-green-400/40 bg-green-400/5" : "bg-[#0b1020]")}>
                         <p className="text-xs text-gray-400">
-                          {nameOf(r.profiles)} - {new Date(r.created_at).toLocaleDateString()}
+                          <Avatar url={r.profiles?.avatar_url} name={nameOf(r.profiles)} size={20} />{" "}{nameOf(r.profiles)} - {new Date(r.created_at).toLocaleDateString()}
                           {r.is_accepted && <span className="ml-2 text-green-300">Accepted answer</span>}
                         </p>
                         <div className="mt-1 text-sm text-gray-200"><Rich text={r.body} /></div>
