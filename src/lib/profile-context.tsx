@@ -8,6 +8,7 @@ export type Profile = {
   full_name: string | null;
   username: string | null;
   bio: string | null;
+  avatar_url: string | null;
 };
 
 type ProfileContextValue = {

@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       setEmail(userData.user.email ?? "");
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, role, full_name, username, bio")
+        .select("id, role, full_name, username, bio, avatar_url")
         .eq("id", userData.user.id)
         .single();
       if (error || !data) {
@@ -84,6 +84,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#0b1020] p-4 md:flex">
           <Link href="/dashboard" className="px-3 py-2 text-xl font-bold tracking-tight">
             Global<span className="text-violet-400">TechMedia</span>
+          </Link>
+          <Link href="/profile" className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/30 text-sm font-semibold text-violet-200">
+                {(profile.full_name || email || "?").charAt(0).toUpperCase()}
+              </span>
+            )}
+            <span className="min-w-0 truncate text-sm text-gray-200">{profile.full_name || email}</span>
           </Link>
           <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">{links}</nav>
           <button
