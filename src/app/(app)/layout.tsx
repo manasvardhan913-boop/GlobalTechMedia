@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       setEmail(userData.user.email ?? "");
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, role, full_name, username, bio, avatar_url")
+        .select("id, role, full_name, username, bio, avatar_url, suspended")
         .eq("id", userData.user.id)
         .single();
       if (error || !data) {
@@ -130,7 +130,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        <main className="min-w-0 flex-1 px-6 py-8 md:px-10">{children}</main>
+        <main className="min-w-0 flex-1 px-6 py-8 md:px-10">
+          {profile.suspended && (
+            <p className="mb-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">
+              Your account is suspended. You can read content, but you cannot post, comment, message, apply or publish. If you think this is a mistake, please contact the GlobalTechMedia team.
+            </p>
+          )}
+          {children}
+        </main>
       </div>
     </ProfileContext.Provider>
   );

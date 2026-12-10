@@ -102,7 +102,7 @@ export default function AdminPage() {
   return (
     <div className="max-w-4xl">
       <h1 className="text-3xl font-bold">Admin dashboard</h1>
-      <a href="/admin/conversations" className="mt-2 inline-block text-sm text-violet-300 hover:underline">Reported conversations</a>
+      <a href="/admin/conversations" className="mt-2 inline-block text-sm text-violet-300 hover:underline">Reported conversations</a> <a href="/admin/members" className="ml-4 mt-2 inline-block text-sm text-violet-300 hover:underline">Members and suspensions</a>
       <p className="mt-1 text-sm text-gray-400">
         {companies.length} companies - {events.length} events - {users.length} members. Every action is saved in the audit log.
       </p>
