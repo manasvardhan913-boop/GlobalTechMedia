@@ -191,6 +191,7 @@ export default function EventsPage() {
         <div>
           <h1 className="text-3xl font-bold">Hackathons &amp; Events</h1>
           <p className="mt-1 text-sm text-gray-400">Technology events, competitions and workshops.</p>
+          <a href="/events/calendar" className="mt-2 inline-block text-sm text-violet-300 hover:underline">Open calendar view</a>
         </div>
         {canPublish.includes(profile.role) && (
           <button
