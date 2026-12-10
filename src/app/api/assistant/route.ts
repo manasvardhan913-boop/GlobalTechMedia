@@ -100,13 +100,18 @@ export async function POST(request: Request) {
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       console.error("Gemini error status", res.status);
+      let detail = "";
+      const prof = await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle();
+      if (prof.data?.role === "admin") {
+        detail = " Google says: " + String(data?.error?.message ?? "no details").slice(0, 300);
+      }
       if (res.status === 429) {
         return NextResponse.json({ error: "The free AI quota is used up for now. Please try again later." }, { status: 503 });
       }
       if (res.status === 400 || res.status === 403 || res.status === 404) {
-        return NextResponse.json({ error: "The AI service rejected the request (status " + res.status + "). The key or model name may be wrong." }, { status: 502 });
+        return NextResponse.json({ error: "The AI service rejected the request (status " + res.status + "). The key or model name may be wrong." + detail }, { status: 502 });
       }
-      return NextResponse.json({ error: "The AI service had a problem (status " + res.status + "). Please try again." }, { status: 502 });
+      return NextResponse.json({ error: "The AI service had a problem (status " + res.status + "). Please try again." + detail }, { status: 502 });
     }
     const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
     if (!text) {
