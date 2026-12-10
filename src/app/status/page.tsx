@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { supabaseUrl, supabaseKey } from "@/lib/supabase";
 
 export default function StatusPage() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = supabaseUrl;
+  const key = supabaseKey;
   const [reach, setReach] = useState("Testing...");
 
   useEffect(() => {
