@@ -14,6 +14,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!profile) return;
+    const me = profile.id;
+    let cancelled = false;
+    async function refresh() {
+      const supabase = createClient();
+      const [n, m] = await Promise.all([
+        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
+        supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null).neq("sender_id", me),
+      ]);
+      if (!cancelled) setCounts({ "/notifications": n.count ?? 0, "/messages": m.count ?? 0 });
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [profile, pathname]);
 
   useEffect(() => {
     async function load() {
@@ -73,6 +94,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         }
       >
         {item.label}
+        {counts[item.href] > 0 && (
+          <span className="ml-2 inline-block rounded-full bg-violet-500 px-2 py-0.5 text-xs font-semibold text-white">
+            {counts[item.href] > 99 ? "99+" : counts[item.href]}
+          </span>
+        )}
       </Link>
     );
   });
