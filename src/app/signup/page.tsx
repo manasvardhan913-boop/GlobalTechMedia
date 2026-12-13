@@ -48,7 +48,7 @@ export default function SignupPage() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim(), role } },
+      options: { data: { full_name: fullName.trim(), role, accepted_terms: true } },
     });
     setLoading(false);
 

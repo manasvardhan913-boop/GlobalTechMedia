@@ -11,6 +11,7 @@ import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import { ProfileContext, Profile } from "@/lib/profile-context";
 import { navItems } from "@/lib/nav";
+import TermsGate from "@/components/TermsGate";
 import RightRail from "@/components/RightRail";
 import Avatar from "@/components/Avatar";
 
@@ -164,6 +165,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <ProfileContext.Provider value={{ profile, email, setProfile }}>
+      <TermsGate />
       <div className="fb-app min-h-screen">
         <header className="sticky top-0 z-30 bg-white shadow-sm">
           <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-3 px-3">
