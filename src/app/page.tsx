@@ -88,7 +88,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-white/10 py-8 text-center text-sm text-gray-500">
-        &copy; 2026 GlobalTechMedia. All rights reserved.
+        &copy; 2026 GlobalTechMedia. All rights reserved. <a href="/privacy" className="ml-3 hover:text-white">Privacy</a> <a href="/terms" className="ml-3 hover:text-white">Terms</a>
       </footer>
     </main>
   );
