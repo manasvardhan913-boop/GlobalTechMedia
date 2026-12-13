@@ -3,37 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  House, Newspaper, Search, Building2, FolderKanban, CalendarDays, Briefcase, GraduationCap,
-  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import { ProfileContext, Profile } from "@/lib/profile-context";
 import { navItems } from "@/lib/nav";
-import RightRail from "@/components/RightRail";
-import Avatar from "@/components/Avatar";
-
-const icons: Record<string, LucideIcon> = {
-  "/dashboard": House,
-  "/feed": Newspaper,
-  "/explore": Search,
-  "/companies": Building2,
-  "/challenges": Trophy,
-  "/projects": FolderKanban,
-  "/events": CalendarDays,
-  "/jobs": Briefcase,
-  "/learning": GraduationCap,
-  "/assistant": Sparkles,
-  "/community": Users,
-  "/messages": MessageCircle,
-  "/notifications": Bell,
-  "/profile": User,
-  "/settings": Settings,
-  "/admin": Shield,
-};
-
-const tabs = ["/dashboard", "/feed", "/projects", "/events", "/jobs", "/community"];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -42,36 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    async function load() {
-      const supabase = createClient();
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) {
-        router.replace("/login");
-        return;
-      }
-      setEmail(userData.user.email ?? "");
-      const cols = "id, role, full_name, username, bio, avatar_url";
-      const first = await supabase.from("profiles").select(cols + ", suspended").eq("id", userData.user.id).single();
-      let row: unknown = first.data;
-      let failed = first.error !== null;
-      if (failed) {
-        const retry = await supabase.from("profiles").select(cols).eq("id", userData.user.id).single();
-        row = retry.data;
-        failed = retry.error !== null;
-      }
-      if (failed || !row) {
-        setStatus("error");
-        return;
-      }
-      setProfile(row as Profile);
-      setStatus("ready");
-    }
-    load();
-  }, [router]);
 
   useEffect(() => {
     if (!profile) return;
@@ -92,6 +35,30 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       clearInterval(timer);
     };
   }, [profile, pathname]);
+
+  useEffect(() => {
+    async function load() {
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) {
+        router.replace("/login");
+        return;
+      }
+      setEmail(userData.user.email ?? "");
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, role, full_name, username, bio, avatar_url, suspended")
+        .eq("id", userData.user.id)
+        .single();
+      if (error || !data) {
+        setStatus("error");
+        return;
+      }
+      setProfile(data as Profile);
+      setStatus("ready");
+    }
+    load();
+  }, [router]);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -114,147 +81,89 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const allItems = profile.role === "admin" ? [...navItems, { href: "/admin", label: "Admin" }] : navItems;
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const labelFor = (href: string) => allItems.find((i) => i.href === href)?.label ?? href;
-
-  const badge = (href: string) =>
-    counts[href] > 0 ? (
-      <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">
-        {counts[href] > 99 ? "99+" : counts[href]}
-      </span>
-    ) : null;
-
-  const sideLinks = allItems.map((item) => {
-    const Icon = icons[item.href] ?? House;
-    const active = isActive(item.href);
+  const links = (profile.role === "admin" ? [...navItems, { href: "/admin", label: "Admin" }] : navItems).map((item) => {
+    const active = pathname === item.href;
     return (
       <Link
         key={item.href}
         href={item.href}
         onClick={() => setMenuOpen(false)}
-        className={"flex items-center gap-3 rounded-lg px-2 py-2 text-sm " + (active ? "bg-white/10 font-medium text-white" : "text-gray-200 hover:bg-white/5")}
+        className={
+          "block rounded-lg px-3 py-2 text-sm " +
+          (active ? "bg-violet-500/15 font-medium text-violet-300" : "text-gray-300 hover:bg-white/5 hover:text-white")
+        }
       >
-        <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-full " + (active ? "bg-blue-500 text-white" : "bg-[#3a3b3c] text-gray-200")}>
-          <Icon size={18} />
-        </span>
-        <span className="truncate">{item.label}</span>
-        {badge(item.href)}
-      </Link>
-    );
-  });
-
-  const iconButton = (href: string, label: string) => {
-    const Icon = icons[href];
-    return (
-      <Link
-        href={href}
-        title={label}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#3a3b3c] text-gray-200 hover:bg-[#4e4f50]"
-      >
-        <Icon size={20} />
-        {counts[href] > 0 && (
-          <span className="absolute -right-1 -top-1 rounded-full bg-red-500 px-1.5 text-[11px] font-semibold text-white">
-            {counts[href] > 99 ? "99+" : counts[href]}
+        {item.label}
+        {counts[item.href] > 0 && (
+          <span className="ml-2 inline-block rounded-full bg-violet-500 px-2 py-0.5 text-xs font-semibold text-white">
+            {counts[item.href] > 99 ? "99+" : counts[item.href]}
           </span>
         )}
       </Link>
     );
-  };
+  });
 
   return (
     <ProfileContext.Provider value={{ profile, email, setProfile }}>
-      <div className="min-h-screen bg-[#18191a]">
-        <header className="sticky top-0 z-30 border-b border-[#3e4042] bg-[#242526]">
-          <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-3 px-3">
-            <button
-              onClick={() => { setMenuOpen(!menuOpen); setAccountOpen(false); }}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3a3b3c] text-gray-200 lg:hidden"
-              aria-label="Menu"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            <Link href="/dashboard" className="shrink-0 text-lg font-bold tracking-tight">
+      <div className="min-h-screen md:flex">
+        {/* Desktop sidebar */}
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#0b1020] p-4 md:flex">
+          <Link href="/dashboard" className="px-3 py-2 text-xl font-bold tracking-tight">
+            Global<span className="text-violet-400">TechMedia</span>
+          </Link>
+          <Link href="/profile" className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/30 text-sm font-semibold text-violet-200">
+                {(profile.full_name || email || "?").charAt(0).toUpperCase()}
+              </span>
+            )}
+            <span className="min-w-0 truncate text-sm text-gray-200">{profile.full_name || email}</span>
+          </Link>
+          <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">{links}</nav>
+          <button
+            onClick={handleSignOut}
+            className="mt-4 rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/5"
+          >
+            Sign out
+          </button>
+        </aside>
+
+        {/* Mobile top bar */}
+        <div className="sticky top-0 z-20 border-b border-white/10 bg-[#0b1020] md:hidden">
+          <div className="flex items-center justify-between px-4 py-3">
+            <Link href="/dashboard" className="text-lg font-bold tracking-tight">
               Global<span className="text-violet-400">TechMedia</span>
             </Link>
-            <Link href="/explore" className="hidden h-10 w-64 items-center gap-2 rounded-full bg-[#3a3b3c] px-4 text-sm text-gray-400 hover:bg-[#4e4f50] sm:flex">
-              <Search size={16} /> Search GlobalTechMedia
-            </Link>
-            <nav className="mx-auto hidden h-full items-center md:flex">
-              {tabs.map((href) => {
-                const Icon = icons[href];
-                const active = isActive(href);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    title={labelFor(href)}
-                    className={"flex h-full w-16 items-center justify-center border-b-[3px] " + (active ? "border-blue-500 text-blue-500" : "border-transparent text-gray-400 hover:bg-white/5")}
-                  >
-                    <Icon size={22} />
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="relative ml-auto flex items-center gap-2">
-              <Link href="/explore" title="Search" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3a3b3c] text-gray-200 sm:hidden">
-                <Search size={20} />
-              </Link>
-              {iconButton("/messages", "Messages")}
-              {iconButton("/notifications", "Notifications")}
-              <button onClick={() => { setAccountOpen(!accountOpen); setMenuOpen(false); }} className="rounded-full" aria-label="Account">
-                <Avatar url={profile.avatar_url} name={profile.full_name || email} size={40} />
-              </button>
-              {accountOpen && (
-                <div className="absolute right-0 top-12 z-40 w-60 rounded-xl border border-[#3e4042] bg-[#242526] p-2 shadow-xl">
-                  <Link href="/profile" onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-white/5">
-                    <Avatar url={profile.avatar_url} name={profile.full_name || email} size={36} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-gray-100">{profile.full_name || email}</span>
-                      <span className="block text-xs text-gray-400">View profile</span>
-                    </span>
-                  </Link>
-                  <Link href="/settings" onClick={() => setAccountOpen(false)} className="mt-1 flex items-center gap-3 rounded-lg p-2 text-sm text-gray-200 hover:bg-white/5">
-                    <Settings size={18} /> Settings
-                  </Link>
-                  <button onClick={handleSignOut} className="mt-1 flex w-full items-center gap-3 rounded-lg p-2 text-sm text-gray-200 hover:bg-white/5">
-                    <LogOut size={18} /> Sign out
-                  </button>
-                </div>
-              )}
-            </div>
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="rounded-lg border border-white/20 px-3 py-1.5 text-sm"
+            >
+              {menuOpen ? "Close" : "Menu"}
+            </button>
           </div>
           {menuOpen && (
-            <div className="absolute inset-x-0 top-full z-20 max-h-[75vh] space-y-1 overflow-y-auto border-b border-[#3e4042] bg-[#242526] p-2 lg:hidden">
-              {sideLinks}
+            <div className="max-h-[70vh] space-y-1 overflow-y-auto border-t border-white/10 p-3">
+              {links}
+              <button
+                onClick={handleSignOut}
+                className="mt-2 w-full rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/5"
+              >
+                Sign out
+              </button>
             </div>
           )}
-        </header>
-
-        <div className="mx-auto flex max-w-[1500px]">
-          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 overflow-y-auto p-3 lg:block">
-            <Link href="/profile" className="flex items-center gap-3 rounded-lg p-2 hover:bg-white/5">
-              <Avatar url={profile.avatar_url} name={profile.full_name || email} size={36} />
-              <span className="truncate font-medium text-gray-100">{profile.full_name || email}</span>
-            </Link>
-            <nav className="mt-2 space-y-0.5">{sideLinks}</nav>
-          </aside>
-
-          <main className="min-w-0 flex-1 px-4 py-6">
-            <div className="mx-auto max-w-3xl">
-              {profile.suspended && (
-                <p className="mb-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">
-                  Your account is suspended. You can read content, but you cannot post, comment, message, apply or publish. If you think this is a mistake, please contact the GlobalTechMedia team.
-                </p>
-              )}
-              {children}
-            </div>
-          </main>
-
-          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 overflow-y-auto p-3 xl:block">
-            <RightRail />
-          </aside>
         </div>
+
+        <main className="min-w-0 flex-1 px-6 py-8 md:px-10">
+          {profile.suspended && (
+            <p className="mb-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">
+              Your account is suspended. You can read content, but you cannot post, comment, message, apply or publish. If you think this is a mistake, please contact the GlobalTechMedia team.
+            </p>
+          )}
+          {children}
+        </main>
       </div>
     </ProfileContext.Provider>
   );
