@@ -36,6 +36,7 @@ export default function FeedPage() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [formError, setFormError] = useState("");
   const [posting, setPosting] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const loadPosts = useCallback(
     async (currentTab: "latest" | "saved", currentFilter: number | null, saved: Set<string>) => {
@@ -151,6 +152,7 @@ export default function FeedPage() {
     setTitle("");
     setBody("");
     setSourceUrl("");
+    setComposerOpen(false);
     await loadPosts(tab, filter, bookmarks);
   }
 
@@ -215,7 +217,14 @@ export default function FeedPage() {
       <h1 className="text-3xl font-bold">Tech Feed</h1>
       <p className="mt-1 text-sm text-gray-400">Technology only. Share what you learn, build and discover.</p>
 
-      <form onSubmit={handleCreate} className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-[#111833] p-5">
+      {composerOpen ? (
+        <>
+          <div className="mt-6 flex justify-end">
+            <button type="button" onClick={() => setComposerOpen(false)} className="text-sm text-gray-400 hover:text-white">
+              Close
+            </button>
+          </div>
+          <form onSubmit={handleCreate} className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-[#111833] p-5">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -258,6 +267,19 @@ export default function FeedPage() {
           {posting ? "Posting..." : "Post"}
         </button>
       </form>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setComposerOpen(true)}
+          className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#111833] p-4 text-left hover:bg-white/5"
+        >
+          <Avatar url={profile.avatar_url} name={profile.full_name} size={40} />
+          <span className="flex-1 rounded-full bg-[#0b1020] px-4 py-2.5 text-sm text-gray-400">
+            What are you building or learning today?
+          </span>
+        </button>
+      )}
 
       <div className="mt-8 flex gap-2">
         {(["latest", "saved"] as const).map((t) => (
