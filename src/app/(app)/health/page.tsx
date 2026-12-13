@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase";
 type Check = { label: string; table: string; select: string };
 
 const checks: Check[] = [
-  { label: "Profiles", table: "profiles", select: "id, role, full_name, username, bio" },
+  { label: "Profiles", table: "profiles", select: "id, role, full_name, username, bio, avatar_url, suspended" },
   { label: "Feed: posts with authors and likes", table: "posts", select: "id, profiles!posts_author_id_fkey(full_name), post_likes(user_id)" },
   { label: "Feed: bookmarks", table: "bookmarks", select: "post_id" },
   { label: "Feed: comments with authors", table: "comments", select: "id, profiles!comments_author_id_fkey(full_name)" },
@@ -26,6 +26,12 @@ const checks: Check[] = [
   { label: "Notifications", table: "notifications", select: "id, message, is_read" },
   { label: "Reports", table: "reports", select: "id, profiles!reports_reporter_id_fkey(full_name, username)" },
   { label: "Admin audit log", table: "admin_audit_logs", select: "id, profiles!admin_audit_logs_admin_id_fkey(full_name)" },
+  { label: "Community: discussions with replies", table: "discussions", select: "id, profiles!discussions_author_id_fkey(full_name, avatar_url), discussion_replies(id, is_accepted)" },
+  { label: "Community: replies", table: "discussion_replies", select: "id, profiles!discussion_replies_author_id_fkey(full_name, username, avatar_url)" },
+  { label: "Messages: conversations", table: "conversations", select: "id, a:profiles!conversations_user_a_fkey(full_name), b:profiles!conversations_user_b_fkey(full_name)" },
+  { label: "Messages: messages", table: "messages", select: "id, read_at" },
+  { label: "Messages: blocks", table: "user_blocks", select: "blocked_id" },
+  { label: "AI assistant usage counter", table: "assistant_usage", select: "id" },
 ];
 
 type Result = { label: string; ok: boolean; message: string };
