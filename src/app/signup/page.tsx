@@ -20,10 +20,10 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [agreed, setAgreed] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,6 +56,10 @@ export default function SignupPage() {
       setError(error.message);
       return;
     }
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      setError("An account with this email already exists. Please log in instead.");
+      return;
+    }
     if (data.session) {
       router.push("/dashboard");
     } else {
@@ -63,86 +67,46 @@ export default function SignupPage() {
     }
   }
 
-  return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111833] p-8">
-        <Link href="/" className="text-xl font-bold tracking-tight">
-          Global<span className="text-violet-400">TechMedia</span>
-        </Link>
-        <h1 className="mt-6 text-2xl font-bold">Create your account</h1>
-        <p className="mt-1 text-sm text-gray-400">Free to join. Choose the account type that fits you.</p>
+  const input =
+    "w-full rounded-lg border border-[#dddfe2] bg-white px-4 py-3 text-[#1c1e21] outline-none placeholder:text-[#8a8d91] focus:border-[#1877f2]";
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f0f2f5] px-4 py-10">
+      <Link href="/" className="text-4xl font-bold tracking-tight text-[#1877f2]">GlobalTechMedia</Link>
+
+      <div className="mt-6 w-full max-w-md rounded-xl bg-white p-5 shadow-lg">
+        <h1 className="text-2xl font-bold text-[#1c1e21]">Create a new account</h1>
+        <p className="text-sm text-[#65676b]">It is free. Choose the account type that fits you.</p>
+        <div className="my-3 border-t border-[#dadde1]" />
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" className={input} />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Email address" className={input} />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="New password (at least 8 characters)" className={input} />
           <div>
-            <label className="mb-1 block text-sm text-gray-300">Full name</label>
-            <input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#0b1020] px-3 py-2 text-white outline-none focus:border-violet-400"
-              placeholder="Your name"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-gray-300">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full rounded-lg border border-white/10 bg-[#0b1020] px-3 py-2 text-white outline-none focus:border-violet-400"
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-gray-300">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full rounded-lg border border-white/10 bg-[#0b1020] px-3 py-2 text-white outline-none focus:border-violet-400"
-              placeholder="At least 8 characters"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-gray-300">I am a</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#0b1020] px-3 py-2 text-white outline-none focus:border-violet-400"
-            >
+            <label className="mb-1 block text-sm text-[#65676b]">I am a</label>
+            <select value={role} onChange={(e) => setRole(e.target.value)} className={input}>
               {roles.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
+                <option key={r.value} value={r.value}>{r.label}</option>
               ))}
             </select>
           </div>
-
-          <label className="flex items-start gap-2 text-sm text-gray-300">
+          <label className="flex items-start gap-2 text-sm text-[#65676b]">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
             <span>
-              I agree to the <Link href="/terms" target="_blank" className="text-violet-400 hover:underline">Terms of Use</Link> and the{" "}
-              <Link href="/privacy" target="_blank" className="text-violet-400 hover:underline">Privacy Policy</Link>, and I am at least {legal.minimumAge} years old.
+              I agree to the <Link href="/terms" target="_blank" className="text-[#1877f2] hover:underline">Terms of Use</Link> and the{" "}
+              <Link href="/privacy" target="_blank" className="text-[#1877f2] hover:underline">Privacy Policy</Link>, and I am at least {legal.minimumAge} years old.
             </span>
           </label>
-          {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
-          {message && <p className="rounded-lg bg-green-500/10 px-3 py-2 text-sm text-green-300">{message}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? "Creating account..." : "Create account"}
+          {error && <p className="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {message && <p className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">{message}</p>}
+          <button type="submit" disabled={loading} className="w-full rounded-lg bg-[#42b72a] py-3 text-lg font-semibold text-white hover:bg-[#36a420] disabled:opacity-50">
+            {loading ? "Creating account..." : "Sign up"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-400">
-          Already have an account?{" "}
-          <Link href="/login" className="text-violet-400 hover:underline">
-            Log in
-          </Link>
+        <p className="mt-4 text-center text-sm">
+          <Link href="/login" className="text-[#1877f2] hover:underline">Already have an account?</Link>
         </p>
       </div>
     </main>
