@@ -13,4 +13,5 @@ export const navItems = [
   { href: "/messages", label: "Messages" },
   { href: "/notifications", label: "Notifications" },
   { href: "/profile", label: "Profile" },
+  { href: "/settings", label: "Settings" },
 ];

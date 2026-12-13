@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import { legal } from "@/lib/legal";
 
 const roles = [
   { value: "student", label: "Student" },
@@ -22,12 +23,17 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setMessage("");
 
+    if (!agreed) {
+      setError("Please agree to the Terms of Use and the Privacy Policy to continue.");
+      return;
+    }
     if (fullName.trim().length < 2) {
       setError("Please enter your full name.");
       return;
@@ -113,6 +119,13 @@ export default function SignupPage() {
             </select>
           </div>
 
+          <label className="flex items-start gap-2 text-sm text-gray-300">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
+            <span>
+              I agree to the <Link href="/terms" target="_blank" className="text-violet-400 hover:underline">Terms of Use</Link> and the{" "}
+              <Link href="/privacy" target="_blank" className="text-violet-400 hover:underline">Privacy Policy</Link>, and I am at least {legal.minimumAge} years old.
+            </span>
+          </label>
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
           {message && <p className="rounded-lg bg-green-500/10 px-3 py-2 text-sm text-green-300">{message}</p>}
 
