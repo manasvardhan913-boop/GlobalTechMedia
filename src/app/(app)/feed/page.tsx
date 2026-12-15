@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
 import Comments from "@/components/Comments";
+import Link from "next/link";
 import Avatar from "@/components/Avatar";
 
 type Category = { id: number; slug: string; name: string };
@@ -523,7 +524,7 @@ export default function FeedPage() {
             <article key={post.id} className="rounded-2xl border border-white/10 bg-[#111833] p-5">
               <div className="flex items-center justify-between gap-3 text-xs text-gray-400">
                 <span>
-                  <Avatar url={post.profiles?.avatar_url} name={author} size={20} /> {author}
+                  <Link href={"/members/" + post.author_id} className="hover:underline"><Avatar url={post.profiles?.avatar_url} name={author} size={20} /> {author}</Link>
                   {post.profiles?.username ? " (@" + post.profiles.username + ")" : ""}
                   {" - "}
                   {new Date(post.created_at).toLocaleDateString()}

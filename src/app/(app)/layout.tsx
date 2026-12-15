@@ -27,6 +27,7 @@ const icons: Record<string, LucideIcon> = {
   "/learning": GraduationCap,
   "/assistant": Sparkles,
   "/community": Users,
+  "/following": Users,
   "/messages": MessageCircle,
   "/notifications": Bell,
   "/profile": User,

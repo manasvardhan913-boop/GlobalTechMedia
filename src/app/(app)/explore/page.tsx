@@ -81,7 +81,7 @@ export default function ExplorePage() {
       {
         label: "Members",
         hits: ((people.data ?? []) as { id: string; full_name: string | null; username: string | null; role: string }[]).map((x) => ({
-          id: x.id, title: x.full_name || x.username || "Member", sub: (x.username ? "@" + x.username + " - " : "") + x.role,
+          id: x.id, title: x.full_name || x.username || "Member", sub: (x.username ? "@" + x.username + " - " : "") + x.role, href: "/members/" + x.id,
         })),
       },
     ];

@@ -23,6 +23,7 @@ const sources = [
   { name: "messages_sent", table: "messages", col: "sender_id" },
   { name: "notifications", table: "notifications", col: "user_id" },
   { name: "reports_made", table: "reports", col: "reporter_id" },
+  { name: "following", table: "user_follows", col: "follower_id" },
 ];
 
 export default function SettingsPage() {

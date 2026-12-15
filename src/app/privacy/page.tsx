@@ -33,6 +33,7 @@ const sections: Section[] = [
       "Profile photo files are publicly reachable by anyone who has the file's web address. Photos you attach to Tech Feed posts are handled the same way. Videos are embedded from YouTube and load only when you click play; YouTube may then collect data under its own policy.",
       "Messages are visible only to the people in the conversation. If a conversation is reported, an administrator may read it to review the report, and that access is recorded in an audit log.",
       "If you apply to a job or submit to a challenge, the company that posted it can see your name and what you submitted.",
+      "The list of who you follow and who follows you is visible only to you and to the other person. Follower and following counts on a profile are visible to other members.",
     ],
   },
   {
