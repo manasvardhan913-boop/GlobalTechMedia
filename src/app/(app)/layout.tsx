@@ -146,6 +146,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   });
 
+  const mobileHidden = new Set([...tabs, "/messages", "/notifications", "/profile", "/settings"]);
+  const mobileLinks = sideLinks.filter((el) => !mobileHidden.has(String(el.key)));
+
   const iconButton = (href: string, label: string) => {
     const Icon = icons[href];
     return (
@@ -233,8 +236,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           {menuOpen && (
-            <div className="absolute inset-x-0 top-full z-20 max-h-[75vh] space-y-1 overflow-y-auto bg-white p-2 shadow-md lg:hidden">
-              {sideLinks}
+            <div className="absolute inset-x-0 top-full z-20 max-h-[75vh] space-y-1 overflow-y-auto bg-white p-2 shadow-md lg:hidden">{mobileLinks}
             </div>
           )}
         </header>
