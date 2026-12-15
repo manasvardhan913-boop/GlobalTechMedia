@@ -68,6 +68,9 @@ export default function SettingsPage() {
     const listed = await supabase.storage.from("avatars").list(profile.id);
     const files = (listed.data ?? []).map((f) => profile.id + "/" + f.name);
     if (files.length > 0) await supabase.storage.from("avatars").remove(files);
+    const listedPosts = await supabase.storage.from("post-images").list(profile.id);
+    const postFiles = (listedPosts.data ?? []).map((f) => profile.id + "/" + f.name);
+    if (postFiles.length > 0) await supabase.storage.from("post-images").remove(postFiles);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setDeleting(false);
