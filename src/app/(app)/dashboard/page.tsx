@@ -50,12 +50,18 @@ const actions: Record<string, Action[]> = {
   admin: [
     { href: "/admin", label: "Admin dashboard", text: "Verify companies and events, review reports." },
     { href: "/admin/members", label: "Members", text: "Suspend or restore accounts." },
-    { href: "/admin/conversations", label: "Reported conversations", text: "Review reported chats." },
+    { href: "/admin/invites", label: "Invite codes", text: "Create codes for new members." },
     { href: "/health", label: "Health check", text: "Test that every feature is connected." },
   ],
 };
 
-type PostRow = { id: string; title: string; created_at: string; profiles: { full_name: string | null; username: string | null } | null };
+type PostRow = {
+  id: string;
+  title: string;
+  created_at: string;
+  profiles: { full_name: string | null; username: string | null } | null;
+  technology_categories: { name: string } | null;
+};
 type EventRow = { id: string; title: string; start_date: string; format: string };
 
 export default function DashboardPage() {
@@ -67,27 +73,36 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<{ posts: number; projects: number; learning: number; unread: number } | null>(null);
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
+  const [hasInterests, setHasInterests] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     async function load() {
       const supabase = createClient();
       const now = new Date().toISOString();
+
+      const interests = await supabase.from("user_interests").select("category_id").eq("user_id", profile.id);
+      const ids = interests.error ? [] : (interests.data ?? []).map((r: { category_id: number }) => r.category_id);
+
+      let postQuery = supabase
+        .from("posts")
+        .select("id, title, created_at, profiles!posts_author_id_fkey(full_name, username), technology_categories(name)")
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (ids.length > 0) postQuery = postQuery.in("category_id", ids);
+
       const [p, pr, lp, n, latest, upcoming] = await Promise.all([
         supabase.from("posts").select("id", { count: "exact", head: true }).eq("author_id", profile.id),
         supabase.from("projects").select("id", { count: "exact", head: true }).eq("owner_id", profile.id),
         supabase.from("learning_progress").select("module_key", { count: "exact", head: true }),
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
-        supabase
-          .from("posts")
-          .select("id, title, created_at, profiles!posts_author_id_fkey(full_name, username)")
-          .order("created_at", { ascending: false })
-          .limit(4),
+        postQuery,
         supabase.from("events").select("id, title, start_date, format").gte("start_date", now).order("start_date", { ascending: true }).limit(3),
       ]);
       setStats({ posts: p.count ?? 0, projects: pr.count ?? 0, learning: lp.count ?? 0, unread: n.count ?? 0 });
       setPosts((latest.data ?? []) as unknown as PostRow[]);
       setEvents((upcoming.data ?? []) as EventRow[]);
+      setHasInterests(ids.length > 0);
       setLoaded(true);
     }
     load();
@@ -118,6 +133,16 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {loaded && !hasInterests && (
+        <div className="mt-6 rounded-2xl border border-violet-400/30 bg-violet-400/10 p-5">
+          <h2 className="font-semibold text-violet-300">Choose your interests</h2>
+          <p className="mt-1 text-sm text-gray-300">Pick the technology topics you care about, and we will show posts from them first.</p>
+          <Link href="/interests" className="mt-3 inline-block rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+            Choose interests
+          </Link>
+        </div>
+      )}
+
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stat("Your posts", stats?.posts, "/feed")}
         {stat("Your projects", stats?.projects, "/projects")}
@@ -137,16 +162,22 @@ export default function DashboardPage() {
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div>
-          <h2 className="text-xl font-semibold">Latest in the Tech Feed</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">{hasInterests ? "For you" : "Latest in the Tech Feed"}</h2>
+            {hasInterests && <Link href="/interests" className="text-sm text-violet-300 hover:underline">Change interests</Link>}
+          </div>
           <div className="mt-3 space-y-2">
             {loaded && posts.length === 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#111833] p-5 text-sm text-gray-400">No posts yet. Be the first to share something.</div>
+              <div className="rounded-2xl border border-white/10 bg-[#111833] p-5 text-sm text-gray-400">
+                {hasInterests ? "No posts in your topics yet. Be the first to share something." : "No posts yet. Be the first to share something."}
+              </div>
             )}
             {posts.map((p) => (
               <Link key={p.id} href="/feed" className="block rounded-xl border border-white/10 bg-[#111833] p-3 hover:border-violet-400/50">
                 <p className="text-sm font-medium text-white">{p.title}</p>
                 <p className="mt-0.5 text-xs text-gray-400">
-                  {p.profiles?.full_name || p.profiles?.username || "Member"} - {new Date(p.created_at).toLocaleDateString()}
+                  {p.profiles?.full_name || p.profiles?.username || "Member"}
+                  {p.technology_categories ? " - " + p.technology_categories.name : ""} - {new Date(p.created_at).toLocaleDateString()}
                 </p>
               </Link>
             ))}
