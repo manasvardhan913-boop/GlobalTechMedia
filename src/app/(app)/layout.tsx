@@ -177,7 +177,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <Link href="/dashboard" className="shrink-0 text-xl font-bold tracking-tight text-[#1877f2]">
+            <Link href="/dashboard" className="shrink-0 text-base font-bold tracking-tight text-[#1877f2] sm:text-xl">
               GlobalTechMedia
             </Link>
             <Link href="/explore" className="hidden h-10 w-64 items-center gap-2 rounded-full bg-[#f0f2f5] px-4 text-sm text-[#65676b] hover:bg-[#e4e6eb] sm:flex">
@@ -200,7 +200,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               })}
             </nav>
             <div className="relative ml-auto flex items-center gap-2">
-              <Link href="/explore" title="Search" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e4e6eb] text-[#050505] sm:hidden">
+              <Link href="/explore" title="Search" className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#e4e6eb] text-[#050505]">
                 <Search size={20} />
               </Link>
               {iconButton("/messages", "Messages")}
@@ -248,7 +248,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <nav className="mt-2 space-y-0.5">{sideLinks}</nav>
           </aside>
 
-          <main className="min-w-0 flex-1 px-4 py-6">
+          <main className="min-w-0 flex-1 px-4 pb-24 pt-6 md:pb-6">
             <div className="mx-auto max-w-3xl">
               {profile.suspended && (
                 <p className="mb-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">
@@ -264,6 +264,30 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </aside>
         </div>
       </div>
+    <nav data-mobile-nav="true" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[#ced0d4] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        {tabs.map((href) => {
+          const Icon = icons[href];
+          const active = isActive(href);
+          const short: Record<string, string> = {
+            "/dashboard": "Home",
+            "/feed": "Feed",
+            "/projects": "Projects",
+            "/events": "Events",
+            "/jobs": "Jobs",
+            "/community": "Community",
+          };
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={"flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] " + (active ? "text-[#1877f2]" : "text-[#65676b]")}
+            >
+              <Icon size={22} />
+              <span>{short[href] ?? labelFor(href)}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </ProfileContext.Provider>
   );
 }
