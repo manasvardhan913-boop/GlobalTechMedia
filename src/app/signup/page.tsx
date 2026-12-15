@@ -20,6 +20,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
+  const [inviteCode, setInviteCode] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -30,6 +31,11 @@ export default function SignupPage() {
     setError("");
     setMessage("");
 
+    const code = inviteCode.trim().toUpperCase();
+    if (code.length < 6) {
+      setError("Please enter the invite code you were given.");
+      return;
+    }
     if (!agreed) {
       setError("Please agree to the Terms of Use and the Privacy Policy to continue.");
       return;
@@ -48,12 +54,16 @@ export default function SignupPage() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim(), role, accepted_terms: true } },
+      options: { data: { full_name: fullName.trim(), role, accepted_terms: true, invite_code: code } },
     });
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      if (/database error/i.test(error.message) || /invite/i.test(error.message)) {
+        setError("Could not create the account. Please check your invite code. It may be wrong, switched off or used up.");
+      } else {
+        setError(error.message);
+      }
       return;
     }
     if (data.user && data.user.identities && data.user.identities.length === 0) {
@@ -76,10 +86,13 @@ export default function SignupPage() {
 
       <div className="mt-6 w-full max-w-md rounded-xl bg-white p-5 shadow-lg">
         <h1 className="text-2xl font-bold text-[#1c1e21]">Create a new account</h1>
-        <p className="text-sm text-[#65676b]">It is free. Choose the account type that fits you.</p>
+        <p className="text-sm text-[#65676b]">
+          GlobalTechMedia is invite-only while we are in early testing. Enter the code you were given.
+        </p>
         <div className="my-3 border-t border-[#dadde1]" />
 
         <form onSubmit={handleSubmit} className="space-y-3">
+          <input value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Invite code" className={input} autoComplete="off" />
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" className={input} />
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Email address" className={input} />
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="New password (at least 8 characters)" className={input} />
