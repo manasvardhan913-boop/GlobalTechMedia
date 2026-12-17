@@ -122,6 +122,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-xl">
       <h1 className="text-3xl font-bold">Your profile</h1>
+      <a href={"/members/" + profile.id} className="mt-1 inline-block text-sm text-[#1877f2] hover:underline">View my public profile</a>
       <p className="mt-1 text-sm text-gray-400">Signed in as {email}</p>
 
       <div className="mt-6 flex items-center gap-4 rounded-2xl border border-white/10 bg-[#111833] p-6">

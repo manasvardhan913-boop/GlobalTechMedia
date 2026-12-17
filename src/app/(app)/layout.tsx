@@ -213,7 +213,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </button>
               {accountOpen && (
                 <div className="absolute right-0 top-12 z-40 w-64 rounded-xl border border-[#ced0d4] bg-white p-2 shadow-xl">
-                  <Link href="/profile" onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-[#f0f2f5]">
+                  <Link href={"/members/" + profile.id} onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-[#f0f2f5]">
                     <Avatar url={profile.avatar_url} name={profile.full_name || email} size={36} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium text-[#050505]">{profile.full_name || email}</span>
@@ -243,7 +243,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         <div className="mx-auto flex max-w-[1500px]">
           <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 overflow-y-auto p-3 lg:block">
-            <Link href="/profile" className="flex items-center gap-3 rounded-lg p-2 hover:bg-[#e4e6eb]">
+            <Link href={"/members/" + profile.id} className="flex items-center gap-3 rounded-lg p-2 hover:bg-[#e4e6eb]">
               <Avatar url={profile.avatar_url} name={profile.full_name || email} size={36} />
               <span className="truncate font-medium text-[#050505]">{profile.full_name || email}</span>
             </Link>
