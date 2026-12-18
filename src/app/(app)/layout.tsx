@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   House, Newspaper, Search, Building2, FolderKanban, CalendarDays, Briefcase, GraduationCap,
-  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Activity,
+  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Activity, Moon, Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -46,6 +46,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("gtm-theme") === "dark") setDark(true);
+    } catch {}
+  }, []);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    try {
+      localStorage.setItem("gtm-theme", next ? "dark" : "light");
+    } catch {}
+  }
 
   useEffect(() => {
     async function load() {
@@ -170,7 +185,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ProfileContext.Provider value={{ profile, email, setProfile }}>
       <TermsGate />
-      <div className="fb-app min-h-screen">
+      <div className={"fb-app min-h-screen" + (dark ? " fb-dark" : "")}>
         <header className="sticky top-0 z-30 bg-white shadow-sm">
           <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-3 px-3">
             <button
@@ -228,6 +243,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <Activity size={18} /> Health check
                     </Link>
                   )}
+                  <button onClick={toggleTheme} className="mt-1 flex w-full items-center gap-3 rounded-lg p-2 text-sm text-[#050505] hover:bg-[#f0f2f5]">
+                    {dark ? <Sun size={18} /> : <Moon size={18} />} {dark ? "Light mode" : "Dark mode"}
+                  </button>
                   <button onClick={handleSignOut} className="mt-1 flex w-full items-center gap-3 rounded-lg p-2 text-sm text-[#050505] hover:bg-[#f0f2f5]">
                     <LogOut size={18} /> Sign out
                   </button>

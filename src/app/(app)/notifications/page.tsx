@@ -81,7 +81,13 @@ export default function NotificationsPage() {
       {error && <p className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
 
       <div className="mt-6 space-y-3">
-        {loading && <p className="text-gray-400">Loading...</p>}
+        {loading && (
+          <div className="space-y-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="skeleton h-32 rounded-2xl" />
+            ))}
+          </div>
+        )}
         {!loading && !error && items.length === 0 && (
           <div className="rounded-2xl border border-white/10 bg-[#111833] p-8 text-center text-gray-400">
             Nothing yet. You will be notified about comments, replies, project requests, applications and more.
