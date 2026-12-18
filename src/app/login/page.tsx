@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import Logo from "@/components/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#f0f2f5] px-4 py-10">
-      <Link href="/" className="text-4xl font-bold tracking-tight text-[#1877f2]">GlobalTechMedia</Link>
+      <Link href="/" aria-label="GlobalTechMedia home"><Logo size={48} textClass="text-4xl" /></Link>
       <p className="mt-2 text-center text-[#1c1e21]">Log in to continue to your technology network.</p>
 
       <div className="mt-6 w-full max-w-md rounded-xl bg-white p-5 shadow-lg">

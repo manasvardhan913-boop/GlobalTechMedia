@@ -14,6 +14,7 @@ import { navItems } from "@/lib/nav";
 import TermsGate from "@/components/TermsGate";
 import RightRail from "@/components/RightRail";
 import Avatar from "@/components/Avatar";
+import Logo from "@/components/Logo";
 
 const icons: Record<string, LucideIcon> = {
   "/dashboard": House,
@@ -195,9 +196,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <Link href="/dashboard" className="shrink-0 text-base font-bold tracking-tight text-[#1877f2] sm:text-xl">
-              GlobalTechMedia
-            </Link>
+            <Link href="/dashboard" className="shrink-0" aria-label="GlobalTechMedia home"><Logo size={30} tone="app" textClass="text-base sm:text-xl" /></Link>
             <Link href="/explore" className="hidden h-10 w-64 items-center gap-2 rounded-full bg-[#f0f2f5] px-4 text-sm text-[#65676b] hover:bg-[#e4e6eb] sm:flex">
               <Search size={16} /> Search GlobalTechMedia
             </Link>

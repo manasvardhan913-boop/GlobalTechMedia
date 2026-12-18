@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import Logo from "@/components/Logo";
 import { legal } from "@/lib/legal";
 
 const roles = [
@@ -82,7 +83,7 @@ export default function SignupPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#f0f2f5] px-4 py-10">
-      <Link href="/" className="text-4xl font-bold tracking-tight text-[#1877f2]">GlobalTechMedia</Link>
+      <Link href="/" aria-label="GlobalTechMedia home"><Logo size={48} textClass="text-4xl" /></Link>
 
       <div className="mt-6 w-full max-w-md rounded-xl bg-white p-5 shadow-lg">
         <h1 className="text-2xl font-bold text-[#1c1e21]">Create a new account</h1>
