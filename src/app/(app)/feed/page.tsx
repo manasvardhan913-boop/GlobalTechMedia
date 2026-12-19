@@ -6,6 +6,8 @@ import { useProfile } from "@/lib/profile-context";
 import Comments from "@/components/Comments";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
+import ReactionBar from "@/components/ReactionBar";
+import ShareButton from "@/components/ShareButton";
 
 type Category = { id: number; slug: string; name: string };
 
@@ -20,13 +22,13 @@ type Post = {
   video_url?: string | null;
   created_at: string;
   profiles: { full_name: string | null; username: string | null; avatar_url?: string | null } | null;
-  post_likes: { user_id: string }[];
+  post_likes: { user_id: string; reaction?: string | null }[];
 };
 
 const BASE_COLS =
   "id, author_id, category_id, title, body, source_url, created_at, profiles!posts_author_id_fkey(full_name, username, avatar_url), post_likes(user_id)";
 const MEDIA_COLS =
-  "id, author_id, category_id, title, body, source_url, image_url, video_url, created_at, profiles!posts_author_id_fkey(full_name, username, avatar_url), post_likes(user_id)";
+  "id, author_id, category_id, title, body, source_url, image_url, video_url, created_at, profiles!posts_author_id_fkey(full_name, username, avatar_url), post_likes(user_id, reaction)";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -556,12 +558,9 @@ export default function FeedPage() {
                 </a>
               )}
               <div className="mt-4 flex items-center gap-4 text-sm">
-                <button onClick={() => toggleLike(post)} className={liked ? "font-medium text-violet-300" : "text-gray-400 hover:text-white"}>
-                  {liked ? "Liked" : "Like"} ({post.post_likes.length})
-                </button>
+                <ReactionBar postId={post.id} reactions={post.post_likes} myId={profile.id} onChanged={() => loadPosts(tab, filter, bookmarks)} />
                 <button onClick={() => toggleBookmark(post.id)} className={saved ? "font-medium text-blue-300" : "text-gray-400 hover:text-white"}>
-                  {saved ? "Saved" : "Save"}
-                </button>
+                  {saved ? "Saved" : "Save"}</button><ShareButton path={"/posts/" + post.id} title={post.title} />
                 {post.author_id !== profile.id && (
                   <button onClick={() => handleReport(post.id)} className="ml-auto text-gray-500 hover:text-red-300">
                     Report
