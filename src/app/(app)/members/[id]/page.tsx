@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
 import { projectTypes, projectStatuses, labelFor } from "@/lib/projects";
 import Avatar from "@/components/Avatar";
+import Badges from "@/components/Badges";
 
 type Member = {
   id: string;
@@ -207,6 +208,7 @@ export default function MemberPage() {
             {stat("Followers", counts?.followers)}
             {stat("Following", counts?.following)}
           </div>
+          <div className="mt-3"><Badges userId={member.id} isMe={isMe} compact /></div>
           {followError && <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{followError}</p>}
         </div>
         <div className="flex border-t border-white/10 px-2">
@@ -270,6 +272,7 @@ export default function MemberPage() {
             <p className="mt-3 whitespace-pre-wrap text-sm text-gray-300">
               {member.bio ? member.bio : isMe ? "You have not written a bio yet. Add one from Edit profile." : "This member has not written a bio yet."}
             </p>
+            <div className="mt-5"><Badges userId={member.id} isMe={isMe} /></div>
             <dl className="mt-5 space-y-2 text-sm">
               <div className="flex gap-3"><dt className="w-32 text-gray-400">Account type</dt><dd className="text-white">{roleLabels[member.role] ?? member.role}</dd></div>
               <div className="flex gap-3"><dt className="w-32 text-gray-400">Username</dt><dd className="text-white">{member.username ? "@" + member.username : "Not set"}</dd></div>

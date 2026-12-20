@@ -48,6 +48,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [dark, setDark] = useState(false);
+  const [accent, setAccent] = useState("blue");
+
+  useEffect(() => {
+    try {
+      const a = localStorage.getItem("gtm-accent");
+      if (a && ["blue", "violet", "green", "orange"].includes(a)) setAccent(a);
+    } catch {}
+  }, []);
+
+  function chooseAccent(a: string) {
+    setAccent(a);
+    try {
+      localStorage.setItem("gtm-accent", a);
+    } catch {}
+  }
 
   useEffect(() => {
     try {
@@ -186,7 +201,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ProfileContext.Provider value={{ profile, email, setProfile }}>
       <TermsGate />
-      <div className={"fb-app min-h-screen" + (dark ? " fb-dark" : "")}>
+      <div className={"fb-app min-h-screen" + (dark ? " fb-dark" : "") + (accent !== "blue" ? " accent-" + accent : "")}>
         <header className="sticky top-0 z-30 bg-white shadow-sm">
           <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-3 px-3">
             <button
@@ -242,6 +257,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <Activity size={18} /> Health check
                     </Link>
                   )}
+                  <div className="mt-1 flex items-center gap-2 rounded-lg p-2">
+                    <span className="text-sm text-[#050505]">Color</span>
+                    {[["blue", "#1877f2"], ["violet", "#7c3aed"], ["green", "#16a34a"], ["orange", "#ea580c"]].map(([key, hex]) => (
+                      <button
+                        key={key}
+                        onClick={() => chooseAccent(key)}
+                        aria-label={key + " theme"}
+                        title={key}
+                        className={"h-6 w-6 rounded-full " + (accent === key ? "ring-2 ring-[#050505] ring-offset-2" : "")}
+                        style={{ background: hex }}
+                      />
+                    ))}
+                  </div>
                   <button onClick={toggleTheme} className="mt-1 flex w-full items-center gap-3 rounded-lg p-2 text-sm text-[#050505] hover:bg-[#f0f2f5]">
                     {dark ? <Sun size={18} /> : <Moon size={18} />} {dark ? "Light mode" : "Dark mode"}
                   </button>

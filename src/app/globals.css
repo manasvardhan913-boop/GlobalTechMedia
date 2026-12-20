@@ -142,3 +142,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fb-app * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Accent colors ---------- */
+.fb-app.accent-violet { --accent: #7c3aed; --accent-soft: #ede9fe; --accent-light: #a78bfa; }
+.fb-app.accent-green { --accent: #16a34a; --accent-soft: #dcfce7; --accent-light: #4ade80; }
+.fb-app.accent-orange { --accent: #ea580c; --accent-soft: #ffedd5; --accent-light: #fb923c; }
+
+.fb-app[class*="accent-"] [class*="bg-gradient-to"],
+.fb-app[class*="accent-"] .bg-violet-500,
+.fb-app[class*="accent-"] .bg-\[\#1877f2\] { background-color: var(--accent); }
+.fb-app[class*="accent-"] .text-\[\#1877f2\] { color: var(--accent); }
+.fb-app[class*="accent-"] .border-\[\#1877f2\] { border-color: var(--accent); }
+.fb-app[class*="accent-"] .bg-\[\#e7f3ff\] { background-color: var(--accent-soft); }
+
+.fb-app.fb-dark[class*="accent-"] .text-\[\#1877f2\] { color: var(--accent-light); }
+.fb-app.fb-dark[class*="accent-"] .bg-\[\#e7f3ff\] { background-color: color-mix(in srgb, var(--accent) 24%, #242526); }
