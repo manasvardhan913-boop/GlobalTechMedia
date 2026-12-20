@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import TopHelpersCard from "@/components/TopHelpersCard";
 
 type EventRow = { id: string; title: string; start_date: string };
 type CompanyRow = { id: string; name: string; slug: string; verified: boolean };
@@ -65,6 +66,8 @@ export default function RightRail() {
           ))}
         </div>
       </div>
+
+      <TopHelpersCard />
 
       <p className="px-2 text-xs text-gray-500">
         <Link href="/privacy" className="hover:underline">Privacy</Link> -{" "}

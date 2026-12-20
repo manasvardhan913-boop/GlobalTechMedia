@@ -206,6 +206,7 @@ export default function CommunityPage() {
         <div>
           <h1 className="text-3xl font-bold">Community</h1>
           <p className="mt-1 text-sm text-gray-400">Ask technical questions, share solutions and discuss technology.</p>
+          <a href="/community/helpers" className="mt-1 inline-block text-sm text-[#1877f2] hover:underline">See top helpers</a>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
