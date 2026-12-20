@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   House, Newspaper, Search, Building2, FolderKanban, CalendarDays, Briefcase, GraduationCap,
-  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Activity, Moon, Sun,
+  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Bookmark, Activity, Moon, Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -34,6 +34,7 @@ const icons: Record<string, LucideIcon> = {
   "/profile": User,
   "/settings": Settings,
   "/admin": Shield,
+  "/saved": Bookmark,
 };
 
 const tabs = ["/dashboard", "/feed", "/projects", "/events", "/jobs", "/community"];

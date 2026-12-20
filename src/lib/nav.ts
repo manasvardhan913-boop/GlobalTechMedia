@@ -2,6 +2,7 @@ export const navItems = [
   { href: "/dashboard", label: "Home" },
   { href: "/feed", label: "Tech Feed" },
   { href: "/following", label: "Following" },
+  { href: "/saved", label: "Saved" },
   { href: "/explore", label: "Explore" },
   { href: "/companies", label: "Companies" },
   { href: "/challenges", label: "Challenges" },
