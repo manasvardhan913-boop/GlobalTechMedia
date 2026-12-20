@@ -4,6 +4,7 @@ export const navItems = [
   { href: "/following", label: "Following" },
   { href: "/saved", label: "Saved" },
   { href: "/explore", label: "Explore" },
+  { href: "/topics", label: "Topics" },
   { href: "/companies", label: "Companies" },
   { href: "/challenges", label: "Challenges" },
   { href: "/projects", label: "Projects" },

@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   House, Newspaper, Search, Building2, FolderKanban, CalendarDays, Briefcase, GraduationCap,
-  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Bookmark, Activity, Moon, Sun,
+  Users, MessageCircle, Bell, User, Settings, Trophy, Sparkles, Shield, Menu, X, LogOut, Hash, Bookmark, Activity, Moon, Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -20,6 +20,7 @@ const icons: Record<string, LucideIcon> = {
   "/dashboard": House,
   "/feed": Newspaper,
   "/explore": Search,
+  "/topics": Hash,
   "/companies": Building2,
   "/challenges": Trophy,
   "/projects": FolderKanban,
