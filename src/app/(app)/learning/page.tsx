@@ -58,6 +58,7 @@ export default function LearningPage() {
       <div className="max-w-3xl">
         <h1 className="text-3xl font-bold">Learning &amp; Roadmaps</h1>
         <p className="mt-1 text-sm text-gray-400">Choose a technology and follow a step-by-step path. Your progress is saved.</p>
+        <a href="/learning/quiz" className="mt-1 inline-block text-sm text-[#1877f2] hover:underline">All skill quizzes</a>
         {error && <p className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {tracks.map((t) => {
@@ -124,6 +125,12 @@ export default function LearningPage() {
           </div>
         </div>
       ))}
+
+      <div className="mt-8 rounded-2xl border border-white/10 bg-[#111833] p-5">
+        <h2 className="text-xl font-semibold">Check your skills</h2>
+        <p className="mt-1 text-sm text-gray-400">A short quiz on this roadmap. Your best score is saved so you can see your progress.</p>
+        <a href={"/learning/quiz/" + track.slug} className="mt-3 inline-block rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Take the skill quiz</a>
+      </div>
 
       <h2 className="mt-8 text-xl font-semibold">Recommended learning resources</h2>
       <div className="mt-3 space-y-2">
