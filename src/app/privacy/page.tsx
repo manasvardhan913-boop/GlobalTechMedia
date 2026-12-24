@@ -30,7 +30,7 @@ const sections: Section[] = [
     title: "Who can see what",
     paragraphs: [
       "Your name, username, photo and the content you post are visible to other logged-in members. Your email address is not shown to other members.",
-      "Profile photo files are publicly reachable by anyone who has the file's web address. Photos you attach to Tech Feed posts are handled the same way. Videos are embedded from YouTube and load only when you click play; YouTube may then collect data under its own policy.",
+      "Profile photo files are publicly reachable by anyone who has the file's web address. Photos you attach to Tech Feed posts and to projects are handled the same way. Videos are embedded from YouTube and load only when you click play; YouTube may then collect data under its own policy.",
       "Messages are visible only to the people in the conversation. If a conversation is reported, an administrator may read it to review the report, and that access is recorded in an audit log.",
       "If you apply to a job or submit to a challenge, the company that posted it can see your name and what you submitted.",
       "Mentor profiles (headline, expertise, experience and availability) are visible to other logged-in members. A mentorship request, including the short message you write, is visible only to you and the mentor you send it to. Mentors describe themselves and are not verified by us.",

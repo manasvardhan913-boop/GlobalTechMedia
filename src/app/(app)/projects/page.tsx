@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
 import { projectTypes, projectStatuses, labelFor, isValidUrl } from "@/lib/projects";
+import { youtubeId, validateImages, uploadProjectImages, MAX_PROJECT_IMAGES } from "@/lib/media";
 
 type ProjectRow = {
   id: string;
@@ -16,8 +17,14 @@ type ProjectRow = {
   status: string;
   looking_for_collaborators: boolean;
   created_at: string;
+  image_urls?: string[] | null;
+  demo_video_url?: string | null;
   profiles: { full_name: string | null; username: string | null } | null;
 };
+
+const BASE =
+  "id, title, description, tech_stack, project_type, status, looking_for_collaborators, created_at, profiles!projects_owner_id_fkey(full_name, username)";
+const MEDIA = BASE.replace("created_at,", "created_at, image_urls, demo_video_url,");
 
 export default function ProjectsPage() {
   const { profile } = useProfile();
@@ -25,6 +32,7 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [mediaEnabled, setMediaEnabled] = useState(false);
   const [search, setSearch] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -36,25 +44,33 @@ export default function ProjectsPage() {
   const [stack, setStack] = useState("");
   const [github, setGithub] = useState("");
   const [live, setLive] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [looking, setLooking] = useState(false);
   const [note, setNote] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [formError, setFormError] = useState("");
   const [creating, setCreating] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const load = useCallback(async () => {
     const supabase = createClient();
     setLoadError("");
-    const { data, error } = await supabase
+    let res: { data: unknown; error: { message: string } | null } = await supabase
       .from("projects")
-      .select(
-        "id, title, description, tech_stack, project_type, status, looking_for_collaborators, created_at, profiles!projects_owner_id_fkey(full_name, username)"
-      )
+      .select(MEDIA)
       .order("created_at", { ascending: false })
       .limit(100);
-    if (error) {
-      setLoadError("Could not load projects. Did you run the project SQL in Supabase? " + error.message);
+    if (res.error) {
+      res = await supabase.from("projects").select(BASE).order("created_at", { ascending: false }).limit(100);
+      setMediaEnabled(false);
     } else {
-      setProjects(data as unknown as ProjectRow[]);
+      setMediaEnabled(true);
+    }
+    if (res.error) {
+      setLoadError("Could not load projects. Did you run the project SQL in Supabase? " + res.error.message);
+    } else {
+      setProjects((res.data ?? []) as ProjectRow[]);
     }
     setLoading(false);
   }, []);
@@ -63,17 +79,35 @@ export default function ProjectsPage() {
     load();
   }, [load]);
 
+  function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    setFormError("");
+    if (picked.length === 0) return;
+    const next = [...files, ...picked];
+    const bad = validateImages(next);
+    if (bad) return setFormError(bad);
+    previews.forEach((u) => URL.revokeObjectURL(u));
+    setFiles(next);
+    setPreviews(next.map((f) => URL.createObjectURL(f)));
+  }
+
+  function removeFile(i: number) {
+    const next = files.filter((_, idx) => idx !== i);
+    previews.forEach((u) => URL.revokeObjectURL(u));
+    setFiles(next);
+    setPreviews(next.map((f) => URL.createObjectURL(f)));
+  }
+
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
     const t = title.trim();
     const d = description.trim();
-    const techs = stack
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const techs = stack.split(",").map((s) => s.trim()).filter(Boolean);
     const g = github.trim();
     const l = live.trim();
+    const v = videoUrl.trim();
 
     if (t.length < 5 || t.length > 100) return setFormError("Title must be 5 to 100 characters.");
     if (d.length < 20 || d.length > 3000) return setFormError("Description must be 20 to 3000 characters.");
@@ -83,27 +117,47 @@ export default function ProjectsPage() {
     if (g && !isValidUrl(g)) return setFormError("GitHub link must start with http:// or https://");
     if (l && !isValidUrl(l)) return setFormError("Live link must start with http:// or https://");
     if (note.length > 500) return setFormError("Collaboration note must be 500 characters or fewer.");
+    let videoCanonical: string | null = null;
+    if (mediaEnabled && v) {
+      const id = youtubeId(v);
+      if (!id) return setFormError("Demo video links must be YouTube links, for example https://www.youtube.com/watch?v=...");
+      videoCanonical = "https://www.youtube.com/watch?v=" + id;
+    }
 
     setCreating(true);
     const supabase = createClient();
-    const { data, error } = await supabase
-      .from("projects")
-      .insert({
-        owner_id: profile.id,
-        title: t,
-        description: d,
-        project_type: type,
-        status,
-        tech_stack: techs,
-        github_url: g || null,
-        live_url: l || null,
-        looking_for_collaborators: looking,
-        collaboration_note: looking && note.trim() ? note.trim() : null,
-      })
-      .select("id")
-      .single();
+    let imageUrls: string[] = [];
+    let paths: string[] = [];
+    if (mediaEnabled && files.length > 0) {
+      const up = await uploadProjectImages(files, profile.id);
+      if (up.error) {
+        setCreating(false);
+        return setFormError("Photo upload failed: " + up.error);
+      }
+      imageUrls = up.urls;
+      paths = up.paths;
+    }
+
+    const row: Record<string, unknown> = {
+      owner_id: profile.id,
+      title: t,
+      description: d,
+      project_type: type,
+      status,
+      tech_stack: techs,
+      github_url: g || null,
+      live_url: l || null,
+      looking_for_collaborators: looking,
+      collaboration_note: looking && note.trim() ? note.trim() : null,
+    };
+    if (mediaEnabled) {
+      row.image_urls = imageUrls;
+      row.demo_video_url = videoCanonical;
+    }
+    const { data, error } = await supabase.from("projects").insert(row).select("id").single();
     setCreating(false);
     if (error || !data) {
+      if (paths.length > 0) await supabase.storage.from("post-images").remove(paths);
       setFormError(error?.message ?? "Could not create the project.");
       return;
     }
@@ -152,41 +206,50 @@ export default function ProjectsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <select value={type} onChange={(e) => setType(e.target.value)} className={input}>
               {projectTypes.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
+                <option key={t.value} value={t.value}>{t.label}</option>
               ))}
             </select>
             <select value={status} onChange={(e) => setStatus(e.target.value)} className={input}>
               {projectStatuses.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
+                <option key={s.value} value={s.value}>{s.label}</option>
               ))}
             </select>
           </div>
-          <input
-            value={stack}
-            onChange={(e) => setStack(e.target.value)}
-            placeholder="Technology stack, separated by commas (for example: Python, React, PostgreSQL)"
-            className={input}
-          />
+          <input value={stack} onChange={(e) => setStack(e.target.value)} placeholder="Technology stack, separated by commas (for example: Python, React, PostgreSQL)" className={input} />
           <div className="grid gap-3 sm:grid-cols-2">
             <input value={github} onChange={(e) => setGithub(e.target.value)} placeholder="GitHub link (optional)" className={input} />
             <input value={live} onChange={(e) => setLive(e.target.value)} placeholder="Live project link (optional)" className={input} />
           </div>
+
+          {mediaEnabled && (
+            <>
+              <input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="YouTube demo video link (optional)" className={input} />
+              <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleFiles} className="hidden" />
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-gray-200 hover:bg-white/5">
+                  Add photos ({files.length} of {MAX_PROJECT_IMAGES})
+                </button>
+                <span className="text-xs text-gray-500">JPG, PNG or WebP, up to 5 MB each. Only upload photos you own or have permission to use. They are visible to anyone with the link.</span>
+              </div>
+              {previews.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {previews.map((u, i) => (
+                    <div key={u} className="relative">
+                      <img src={u} alt={"Selected photo " + (i + 1)} className="h-24 w-24 rounded-lg object-cover" />
+                      <button type="button" onClick={() => removeFile(i)} className="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs text-white">x</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
           <label className="flex items-center gap-2 text-sm text-gray-300">
             <input type="checkbox" checked={looking} onChange={(e) => setLooking(e.target.checked)} />
             I am looking for teammates
           </label>
           {looking && (
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows={2}
-              placeholder="Who are you looking for? (skills, time commitment...)"
-              className={input}
-            />
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Who are you looking for? (skills, time commitment...)" className={input} />
           )}
           {formError && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{formError}</p>}
           <button
@@ -230,31 +293,32 @@ export default function ProjectsPage() {
         )}
         {shown.map((p) => (
           <div key={p.id} className="rounded-2xl border border-white/10 bg-[#111833] p-5">
+            {p.image_urls && p.image_urls.length > 0 && (
+              <Link href={"/projects/" + p.id} className="relative mb-3 block">
+                <img src={p.image_urls[0]} alt="" loading="lazy" className="h-44 w-full rounded-lg object-cover" />
+                {p.image_urls.length > 1 && (
+                  <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{p.image_urls.length} photos</span>
+                )}
+              </Link>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-2 py-0.5 text-violet-300">
-                {labelFor(projectTypes, p.project_type)}
-              </span>
-              <span className="rounded-full border border-white/10 px-2 py-0.5 text-gray-400">
-                {labelFor(projectStatuses, p.status)}
-              </span>
+              <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-2 py-0.5 text-violet-300">{labelFor(projectTypes, p.project_type)}</span>
+              <span className="rounded-full border border-white/10 px-2 py-0.5 text-gray-400">{labelFor(projectStatuses, p.status)}</span>
               {p.looking_for_collaborators && (
-                <span className="rounded-full border border-green-400/30 bg-green-400/10 px-2 py-0.5 text-green-300">
-                  Looking for teammates
-                </span>
+                <span className="rounded-full border border-green-400/30 bg-green-400/10 px-2 py-0.5 text-green-300">Looking for teammates</span>
+              )}
+              {p.demo_video_url && (
+                <span className="rounded-full border border-blue-400/30 bg-blue-400/10 px-2 py-0.5 text-blue-300">Demo video</span>
               )}
             </div>
-            <Link href={"/projects/" + p.id} className="mt-3 block text-lg font-semibold text-white hover:underline">
-              {p.title}
-            </Link>
+            <Link href={"/projects/" + p.id} className="mt-3 block text-lg font-semibold text-white hover:underline">{p.title}</Link>
             <p className="mt-1 text-xs text-gray-400">
               by {p.profiles?.full_name || p.profiles?.username || "Member"} - {new Date(p.created_at).toLocaleDateString()}
             </p>
             <p className="mt-3 line-clamp-3 text-sm text-gray-300">{p.description}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {p.tech_stack.map((s) => (
-                <span key={s} className="rounded-md bg-white/5 px-2 py-0.5 text-xs text-blue-300">
-                  {s}
-                </span>
+                <span key={s} className="rounded-md bg-white/5 px-2 py-0.5 text-xs text-blue-300">{s}</span>
               ))}
             </div>
           </div>

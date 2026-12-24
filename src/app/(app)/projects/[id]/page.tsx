@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 import { useProfile } from "@/lib/profile-context";
 import { projectTypes, projectStatuses, labelFor } from "@/lib/projects";
+import ProjectMedia from "@/components/ProjectMedia";
 
 type Person = { full_name: string | null; username: string | null } | null;
 
@@ -120,7 +121,15 @@ export default function ProjectPage() {
   async function handleDelete() {
     if (!window.confirm("Delete this project permanently?")) return;
     const supabase = createClient();
+    const imgsRes = await supabase.from("projects").select("image_urls").eq("id", id).maybeSingle();
     const { error } = await supabase.from("projects").delete().eq("id", id);
+    if (!error) {
+      const marker = "/post-images/";
+      const mine = ((imgsRes.data?.image_urls ?? []) as string[])
+        .map((u) => (u.indexOf(marker) === -1 ? "" : u.slice(u.indexOf(marker) + marker.length)))
+        .filter((p) => p.startsWith(profile.id + "/"));
+      if (mine.length > 0) await supabase.storage.from("post-images").remove(mine);
+    }
     if (error) {
       setActionError(error.message);
       return;
@@ -217,6 +226,7 @@ export default function ProjectPage() {
           {new Date(project.created_at).toLocaleDateString()}
         </p>
         <p className="mt-4 whitespace-pre-wrap text-gray-300">{project.description}</p>
+        <ProjectMedia projectId={project.id} isOwner={isOwner} />
 
         <div className="mt-4 flex flex-wrap gap-2">
           {project.tech_stack.map((s) => (
