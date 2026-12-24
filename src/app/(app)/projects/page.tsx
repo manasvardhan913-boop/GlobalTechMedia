@@ -33,6 +33,7 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [mediaEnabled, setMediaEnabled] = useState(false);
+  const [mediaProblem, setMediaProblem] = useState("");
   const [search, setSearch] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -62,6 +63,7 @@ export default function ProjectsPage() {
       .order("created_at", { ascending: false })
       .limit(100);
     if (res.error) {
+      setMediaProblem(res.error.message);
       res = await supabase.from("projects").select(BASE).order("created_at", { ascending: false }).limit(100);
       setMediaEnabled(false);
     } else {
@@ -195,6 +197,7 @@ export default function ProjectsPage() {
 
       {showForm && (
         <form onSubmit={handleCreate} className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-[#111833] p-5">
+          {!mediaEnabled && profile.role === "admin" && (<p className="rounded-lg bg-yellow-500/10 px-3 py-2 text-xs text-yellow-200">Photo and video boxes are off. Reason: {mediaProblem || "unknown"}</p>)}
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Project title" className={input} />
           <textarea
             value={description}
