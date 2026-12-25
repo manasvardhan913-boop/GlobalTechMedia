@@ -33,6 +33,7 @@ const sections: Section[] = [
       "Profile photo files are publicly reachable by anyone who has the file's web address. Photos you attach to Tech Feed posts and to projects are handled the same way. Videos are embedded from YouTube and load only when you click play; YouTube may then collect data under its own policy.",
       "Messages are visible only to the people in the conversation. If a conversation is reported, an administrator may read it to review the report, and that access is recorded in an audit log.",
       "If you apply to a job or submit to a challenge, the company that posted it can see your name and what you submitted.",
+      "College membership: if a student chooses to join a college, that college's representative can see the student's name, username and photo on its member list, and the student's posts, projects and challenge registrations count in the college's group totals. The representative does not see emails or messages. A student can leave at any time.",
       "Mentor profiles (headline, expertise, experience and availability) are visible to other logged-in members. A mentorship request, including the short message you write, is visible only to you and the mentor you send it to. Mentors describe themselves and are not verified by us.",
       "The list of who you follow and who follows you is visible only to you and to the other person. Follower and following counts on a profile are visible to other members.",
     ],

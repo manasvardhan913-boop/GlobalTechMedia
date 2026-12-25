@@ -23,6 +23,7 @@ const sources = [
   { name: "messages_sent", table: "messages", col: "sender_id" },
   { name: "notifications", table: "notifications", col: "user_id" },
   { name: "reports_made", table: "reports", col: "reporter_id" },
+  { name: "college_membership", table: "college_students", col: "student_id" },
   { name: "mentor_profile", table: "mentor_profiles", col: "user_id" },
   { name: "mentorship_requests_sent", table: "mentorship_requests", col: "student_id" },
   { name: "quiz_attempts", table: "quiz_attempts", col: "user_id" },
