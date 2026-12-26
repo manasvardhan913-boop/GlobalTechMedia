@@ -31,7 +31,7 @@ export default function LoginPage() {
     "w-full rounded-lg border border-[#dddfe2] bg-white px-4 py-3 text-[#1c1e21] outline-none placeholder:text-[#8a8d91] focus:border-[#1877f2]";
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f0f2f5] px-4 py-10">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f0f2f5] px-4 py-10 gtm-auth">
       <Link href="/" aria-label="GlobalTechMedia home"><Logo size={48} textClass="text-4xl" /></Link>
       <p className="mt-2 text-center text-[#1c1e21]">Log in to continue to your technology network.</p>
 

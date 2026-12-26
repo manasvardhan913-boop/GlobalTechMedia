@@ -38,9 +38,7 @@ const trust = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#f0f2f5] text-[#050505]">
-      <div
-        className="text-white"
-        style={{
+      <div className="text-white gtm-hero" style={{
           background:
             "radial-gradient(ellipse at 15% 0%, rgba(24,119,242,0.40), transparent 55%), radial-gradient(ellipse at 90% 15%, rgba(124,58,237,0.38), transparent 50%), #0b1020",
         }}
