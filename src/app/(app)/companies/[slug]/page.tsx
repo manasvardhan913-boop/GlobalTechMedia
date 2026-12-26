@@ -248,6 +248,8 @@ export default function CompanyPage() {
 
         {editMessage && <p className="mt-4 rounded-lg bg-green-500/10 px-3 py-2 text-sm text-green-300">{editMessage}</p>}
 
+        {isOwner && (<a href={"/companies/" + company.slug + "/dashboard"} className="mt-4 mr-3 inline-block rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90">Open company dashboard</a>)}
+
         {isOwner && !editing && (
           <button
             onClick={startEdit}
